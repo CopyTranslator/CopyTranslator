@@ -39,15 +39,15 @@ class L10N {
           }
           const lang = fileName.replace(".json", "") as Language;
           this.resources.set(lang, locale);
-          this.locales.push({
-            lang,
-            localeName: locale["localeName"],
-          });
         } catch (e) {
           console.log(`load ${filePath} fail`);
         }
       });
     });
+    this.locales = Array.from(this.resources, ([lang, locale]) => ({
+      lang,
+      localeName: locale["localeName"],
+    }));
   }
 
   getT(key: Language = "en"): Locale {

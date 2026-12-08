@@ -312,6 +312,7 @@
     "model": "Model",
     "advancedConfig": "Advanced Configuration",
     "temperature": "Temperature",
+    "reasoningEffort": "Reasoning effort",
     "maxTokens": "Max Tokens",
     "customPrompt": "Custom Prompt",
     "promptPlaceholder": "Enter custom prompt, leave blank for default",

@@ -4,6 +4,7 @@
  */
 
 import { axios } from "./proxy";
+import { deepSeekModels } from "./deepseek-options";
 
 export interface ModelInfo {
   id: string;
@@ -95,7 +96,7 @@ export function getRecommendedModels(provider: string): string[] {
       "gpt-3.5-turbo-16k",
     ],
     azure: ["gpt-4", "gpt-35-turbo"],
-    deepseek: ["deepseek-chat", "deepseek-coder"],
+    deepseek: deepSeekModels,
     moonshot: ["moonshot-v1-8k", "moonshot-v1-32k", "moonshot-v1-128k"],
     zhipu: ["glm-4", "glm-3-turbo"],
     dashscope: ["qwen-turbo", "qwen-plus", "qwen-max", "qwen-max-longcontext"],

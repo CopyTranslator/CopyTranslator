@@ -208,7 +208,9 @@
                   {{ trans["advancedConfig"] || "高级配置" }}
                 </v-expansion-panel-header>
                 <v-expansion-panel-content>
-                  <div class="mt-2">
+                  <v-select v-if="deepSeekProvider" v-model="providerForm.config.reasoningEffort"
+                    :items="deepSeekEfforts" :label="trans['reasoningEffort']" outlined dense />
+                  <div v-if="!deepSeekProvider || providerForm.config.reasoningEffort === 'none'" class="mt-2">
                     <label class="caption">
                       {{ trans["temperature"] || "温度" }}: {{ providerForm.config.temperature }}
                     </label>
@@ -331,6 +333,7 @@
 import { Component, Vue } from "vue-property-decorator";
 import { customTranslatorManager } from "@/common/translate/custom-translators";
 import { fetchModels } from "@/common/translate/model-fetcher";
+import { deepSeekEfforts, isOfficialDeepSeek } from "@/common/translate/deepseek-options";
 import { ProviderConfig } from "@/common/translate/types";
 import { providerTemplates, getProviderTemplate } from "@/common/translate/provider-templates";
 import eventBus from "@/common/event-bus";
@@ -343,6 +346,8 @@ interface ProviderWithUI extends ProviderConfig {
 
 @Component
 export default class CustomTranslatorManagerView extends Vue {
+  deepSeekEfforts = deepSeekEfforts;
+  get deepSeekProvider() { return isOfficialDeepSeek(this.providerForm.apiBase); }
   providers: ProviderWithUI[] = [];
   showAddProviderDialog = false;
   showTestDialog = false;
@@ -371,6 +376,7 @@ export default class CustomTranslatorManagerView extends Vue {
     apiKey: "",
     enabledModels: [],
     config: {
+      reasoningEffort: "none",
       temperature: 0.3,
       maxTokens: 4000,
       prompt: "",
@@ -487,6 +493,7 @@ export default class CustomTranslatorManagerView extends Vue {
   editProvider(provider: ProviderConfig) {
     this.editingProvider = provider;
     this.providerForm = JSON.parse(JSON.stringify(provider));
+    this.providerForm.config = { reasoningEffort: "none", ...this.providerForm.config };
     this.selectedTemplate = "";
     this.showAddProviderDialog = true;
   }
@@ -556,6 +563,7 @@ export default class CustomTranslatorManagerView extends Vue {
       apiKey: "",
       enabledModels: [],
       config: {
+        reasoningEffort: "none",
         temperature: 0.3,
         maxTokens: 4000,
         prompt: "",

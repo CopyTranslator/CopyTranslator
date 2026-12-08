@@ -8,6 +8,7 @@ import {
 } from "@opentranslate2/translator";
 import { ColorStatus } from "../types";
 import { TranslatorType } from "../types";
+import type { DeepSeekEffort } from "./deepseek-options";
 export { TranslateResult, Language, Languages, BaseTranslator, TranslateQueryResult, TranslateError };
 export * from "./result-types";
 
@@ -62,6 +63,7 @@ export interface OpenAIConfig {
   model?: string; // 模型名称，默认为 gpt-3.5-turbo
   prompt?: string; // 自定义提示词模板，使用 {from}, {to}, {text} 作为占位符
   temperature?: number; // 温度参数，默认为 0.3
+  reasoningEffort?: DeepSeekEffort;
   maxTokens?: number; // 最大生成token数，默认为 2000
   translatorName?: string; // 翻译器名称
 }
@@ -80,6 +82,7 @@ export interface ProviderConfig {
   config?: {
     // 可选的默认配置，会应用到所有模型
     temperature?: number;
+    reasoningEffort?: DeepSeekEffort;
     maxTokens?: number;
     prompt?: string;
   };

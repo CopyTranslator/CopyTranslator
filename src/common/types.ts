@@ -324,6 +324,7 @@ export const displayTexts = [
   "editProvider",
   "providerName",
   "selectProviderTemplate",
+  "reasoningEffort",
   "noProviders",
   "modelsEnabled",
   "selectModels",

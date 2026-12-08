@@ -5,6 +5,7 @@ import {
   TranslateError,
 } from "./types";
 import { OpenAIConfig } from "./types";
+import { chatOptions, deepSeekEfforts, deepSeekError, isOfficialDeepSeek } from "./deepseek-options";
 import * as http from "http";
 import * as https from "https";
 
@@ -180,6 +181,9 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
       this.config.apiBase = options.config.apiBase || this.config.apiBase;
       this.config.apiKey = options.config.apiKey || "";
       this.config.model = options.config.model || this.config.model;
+      if (deepSeekEfforts.includes(options.config.reasoningEffort)) {
+        this.config.reasoningEffort = options.config.reasoningEffort;
+      }
       
       // 如果用户提供了自定义提示词，使用它；"default" 表示使用默认提示词
       if (options.config.prompt && options.config.prompt !== "default") {
@@ -235,7 +239,7 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
     const requestData: OpenAIChatRequest = {
       model: config.model || "gpt-3.5-turbo",
       messages: messages,
-      temperature: config.temperature !== undefined ? config.temperature : 0.3,
+      ...chatOptions(config.apiBase, config.temperature ?? 0.3, config.reasoningEffort),
       max_tokens: config.maxTokens !== undefined ? config.maxTokens : 2000,
       stream: false,
     };
@@ -271,6 +275,11 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
 
       return response.data;
     } catch (error) {
+      if (isOfficialDeepSeek(config.apiBase)) {
+        // Axios errors include request headers and input. Only expose the status.
+        if (error?.response) throw deepSeekError(error.response.status);
+        throw new TranslateError("NETWORK_ERROR");
+      }
       console.error("OpenAI API 调用失败:", error);
       if (error && typeof error === 'object' && 'response' in error) {
         console.error("错误响应:", (error as any).response.data);
@@ -308,6 +317,13 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
 
     try {
       const response = await this.callOpenAI(messages, config);
+      if (isOfficialDeepSeek(config.apiBase)) {
+        const choice = response?.choices?.[0];
+        if (choice?.finish_reason === "length") throw new Error("DeepSeek 输出额度不足，请增加最大 Token 数或降低思考等级。");
+        if (typeof choice?.message?.content !== "string" || !choice.message.content.trim()) {
+          throw new Error("DeepSeek 未返回最终回答，请检查模型或关闭思考后重试。");
+        }
+      }
 
       if (
         !response.choices ||

@@ -1,4 +1,5 @@
 import { ProviderTemplate } from "./types";
+import { deepSeekModels } from "./deepseek-options";
 
 /**
  * 预定义的供应商模板
@@ -47,7 +48,7 @@ export const providerTemplates: ProviderTemplate[] = [
     type: "deepseek",
     name: "DeepSeek(深度求索)",
     apiBase: "https://api.deepseek.com/v1",
-    recommendedModels: ["deepseek-chat", "deepseek-coder"],
+    recommendedModels: deepSeekModels,
     icon: "mdi-brain",
     image: "deepseek.svg",
     docUrl: "https://platform.deepseek.com/api-docs",

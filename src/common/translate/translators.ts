@@ -13,7 +13,7 @@ export const translators = new Map<TranslatorType, Translator>();
 
 const creators = new Map<TranslatorType, (config: any) => Translator>([
   ["baidu", (c) => { const { Baidu } = require("@opentranslate/baidu"); return new Baidu({ axios, config: c }); }],
-  ["google", (c) => { const { GoogleWrapper } = require("./google-wrapper"); return new GoogleWrapper({ axios, config: c }); }],
+  ["google", (c) => { const { GoogleWrapper } = require("./google-wrapper"); return new GoogleWrapper({ axios, config: c, requestOfficial: require("@/main/google-verification").requestGoogle }); }],
   ["keyan", () => { const { keyan } = require("./keyan"); return keyan; }],
   ["youdao", (c) => { const { Youdao } = require("@opentranslate2/youdao"); return new Youdao({ axios, config: c }); }],
   ["sogou", (c) => { const { Sogou } = require("@opentranslate2/sogou"); return new Sogou({ axios, config: c }); }],

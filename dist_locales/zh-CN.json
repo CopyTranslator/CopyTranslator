@@ -260,7 +260,7 @@
     "<tip>v12TranslatorManager": "翻译器管理已改为表格布局，支持分组与拖拽排序。",
     "<tip>v12ContentStyle": "设置->外观可调整内容内边距与行高。",
     "<tip>v12Ocr": "设置->OCR 提供 OCR 开关与配置（百度 OCR/PP-OCR）。",
-    "<tip>v12Proxy": "设置->网络代理支持 HTTP/SOCKS5，用于访问受限服务。",
+    "<tip>v12Proxy": "设置 → 网络代理支持 HTTP、HTTPS 和 SOCKS5，也适用于远程 AI 翻译。",
     "<tip>v12Portable": "可执行文件旁的 copytranslator 文件夹可启用便携模式。",
     "actionSortPrompt": "你可以通过拖拽来对这些按钮进行排序",
     "listenClipboardMode": "监听剪贴板模式",
@@ -342,5 +342,5 @@
     "proxyProtocol": "协议",
     "proxyUsername": "用户名",
     "proxyPassword": "密码",
-    "networkProxyPrompt": "设置 HTTP/SOCKS5 代理"
+    "networkProxyPrompt": "协议指连接代理的方式。HTTP 代理也能访问 HTTPS 网站；仅当代理端口本身使用 TLS 时才选 HTTPS。"
 }

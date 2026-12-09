@@ -39,7 +39,6 @@ import config from "@/common/configuration";
 import { examToken } from "@/common/translate/token";
 import { translators } from "@/common/translate/translators";
 import { updateAxiosProxy } from "./proxy-helper";
-import { getProxyAxios } from "@/common/translate/proxy";
 import { isValidWindow } from "./focus-handler";
 import { customTranslatorManager } from "@/common/translate/custom-translators";
 import {
@@ -646,7 +645,7 @@ class TranslateController {
         this.translateResult = undefined;
         this.sync();
         logger.error(err);
-        logger.toast("翻译失败");
+        logger.toast(this.translator.mainEngine === "google" && err instanceof Error ? err.message : "翻译失败");
       });
   }
 
@@ -764,12 +763,8 @@ class TranslateController {
     if (!oldTranslator) {
       return;
     }
-    const TranslatorClass: any = oldTranslator.constructor;
-    const newTranslator = new TranslatorClass({
-      axios: getProxyAxios(true),
-      config: key_config,
-    });
-    translators.set(engine, newTranslator);
+    translators.delete(engine);
+    getTranslator(engine); // Reuse the factory and its transport bindings.
     eventBus.at("dispatch", "toast", `update  ${engine}`);
   }
 

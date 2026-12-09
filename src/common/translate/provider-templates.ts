@@ -1,5 +1,5 @@
-import { ProviderTemplate } from "./types";
 import { responsesModels } from "./openai-models";
+import { ProviderTemplate } from "./types";
 
 /**
  * 预定义的供应商模板

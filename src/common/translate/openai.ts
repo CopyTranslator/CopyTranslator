@@ -1,3 +1,5 @@
+import { isOfficialOpenAI, reasoningEfforts, responsesModels } from "./openai-models";
+import { ResponsesResult, responsesRequest, responsesText } from "./openai-responses";
 import {
   Language,
   BaseTranslator,
@@ -5,8 +7,6 @@ import {
   TranslateError,
 } from "./types";
 import { OpenAIConfig } from "./types";
-import { isOfficialOpenAI, reasoningEfforts, responsesModels } from "./openai-models";
-import { ResponsesResult, responsesRequest, responsesText } from "./openai-responses";
 import * as http from "http";
 import * as https from "https";
 

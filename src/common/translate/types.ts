@@ -16,6 +16,7 @@ export type CopyTranslateResult = TranslateResult & {
 };
 
 export interface Translator {
+  readonly supportsAskAI?: boolean;
   name: string; // 翻译器名称
   config?: any; // 具体翻译器的配置项
 
@@ -57,6 +58,7 @@ export const promiseAny = async <T>(
 
 // OpenAI 兼容 API 的配置接口
 export interface OpenAIConfig {
+  askAI?: boolean; // Single-request override, not a saved provider option.
   apiBase: string; // API 基础地址，例如: https://api.openai.com/v1
   apiKey: string; // API 密钥
   model?: string; // 模型名称，默认为 gpt-3.5-turbo

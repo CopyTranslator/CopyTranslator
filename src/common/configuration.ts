@@ -1,4 +1,5 @@
 import { ConfigParser } from "./configParser";
+import { reasoningEfforts } from "./translate/ask-ai";
 import {
   GroupRule,
   FlexibleGroupRule,
@@ -232,6 +233,9 @@ function initConfig(
   config.setRule("ignoreMouseEvents", new TypeRule<boolean>(false), false); //这个玩意儿不需要保存
   config.setRule("penerate", new TypeRule<boolean>(false)); //这个玩意儿需要保存
   config.setRule("enableNetworkProxy", new TypeRule<boolean>(false));
+  config.setRule("askAiEnabled", new TypeRule(false));
+  config.setRule("askAiActive", new TypeRule(false));
+  config.setRule("askAiEffort", new UnionRule("medium", reasoningEfforts));
   config.setRule("configSnapshots", { predefined: {} });
   config.setRule(
     "transparency",

@@ -46,6 +46,7 @@ export const normalActionTypes = [
   "newConfigSnapshot", //创建新snapshot
   "delConfigSnapshot", //删除快照
   "testTranslate", // 测试翻译
+  "toggleAskAI",
   "reloadCustomTranslators", // 重载自定义翻译器
 ] as const;
 
@@ -84,6 +85,7 @@ export const constantActionTypes = [
   "customTranslators",
   "translatorProviders",
   "networkProxy",
+  "askAiEffort",
 ] as const;
 
 
@@ -171,6 +173,8 @@ export const switchActionTypes = [
   "penerate",
   "focusSource",
   "enableNetworkProxy",
+  "askAiEnabled",
+  "askAiActive",
 ] as const;
 
 //Electron 原生 角色

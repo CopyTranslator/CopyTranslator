@@ -14,6 +14,7 @@ import eventBus from "../event-bus";
 import config from "../configuration";
 import store from "@/store";
 import { tracker } from "@/main/tracker";
+import { askOptions, ReasoningEffort } from "./ask-ai";
 
 class ResultBufferManager {
   public resultBufferMap = new Map<TranslatorType | string, SharedResult | undefined>();
@@ -68,6 +69,16 @@ export class Compound {
   mainEngine: TranslatorType | string;
   config: AxiosRequestConfig;
   resultBuffer = new ResultBufferManager();
+  private generation = 0;
+  private askEffort?: ReasoningEffort;
+
+  setAskEffort(value?: ReasoningEffort) {
+    if (this.askEffort === value) return false;
+    this.askEffort = value;
+    this.generation++;
+    this.resultBuffer.clear([]);
+    return true;
+  }
 
   text: string = "";
   from: Language = "auto";
@@ -147,6 +158,7 @@ export class Compound {
     if (this.text === text && this.from === from && this.to === to) {
       this.resultBuffer.extend(supportEngines);
     } else {
+      this.generation++;
       this.resultBuffer.clear(supportEngines);
       this.text = text;
       this.from = from;
@@ -184,13 +196,16 @@ export class Compound {
       //如果已经有缓存了,直接返回就行了
       return Promise.resolve(this.resultBuffer.get(engine) as SharedResult);
     }
-    return getTranslator(engine)
-      .translate(text, from, to, this.config)
+    const generation = this.generation;
+    const translator = getTranslator(engine);
+    const options = translator.supportsAskAI && this.askEffort !== undefined ? askOptions(this.askEffort) : undefined;
+    return translator
+      .translate(text, from, to, options ? { ...this.config, ...options } : this.config)
       .then((res: TranslateResult) => {
         res.engine = engine; //防止res.engine值不一样
         return res;
       })
-      .then(autoReSegment)
+      .then(res => options ? { ...res, resultString: res.trans.paragraphs.join("\n") } : autoReSegment(res))
       .then((result: CopyTranslateResult) => {
         return {
           text: result.text,
@@ -205,7 +220,7 @@ export class Compound {
       })
       .then((res: SharedResult) => {
         tracker.track("translation", String(engine));
-        this.resultBuffer.set(engine, res);
+        if (generation === this.generation) this.resultBuffer.set(engine, res);
         return res;
       });
   }

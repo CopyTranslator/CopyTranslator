@@ -453,6 +453,7 @@ class ActionManager {
     this.append(normalAction("homepage"));
 
     this.append(normalAction("translate"));
+    this.append(normalAction("toggleAskAI"));
     this.append(normalAction("selectionQuery"));
     this.append(normalAction("hideWindow"));
     this.append(normalAction("closeWindow"));

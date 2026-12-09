@@ -7,6 +7,7 @@ import {
 import { OpenAIConfig } from "./types";
 import * as http from "http";
 import * as https from "https";
+import { askAiPrompt } from "./ask-ai";
 
 // 默认提示词模板
 const DEFAULT_PROMPT = `You are a professional translator. Translate the following text to {to}. Only return the translated text without any explanation or additional information.
@@ -153,6 +154,7 @@ export interface OpenAIChatResponse {
 }
 
 export class OpenAI extends BaseTranslator<OpenAIConfig> {
+  readonly supportsAskAI = true;
   name: string = "openai";
 
   /** Translator lang to language name */
@@ -296,7 +298,7 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
     }
 
     // 构建提示词
-    const prompt = this.buildPrompt(text, from, to);
+    const prompt = config.askAI ? text : this.buildPrompt(text, from, to);
 
     // 调用 OpenAI API
     const messages: OpenAIChatMessage[] = [
@@ -305,6 +307,7 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
         content: prompt,
       },
     ];
+    if (config.askAI) messages.unshift({ role: "system", content: askAiPrompt });
 
     try {
       const response = await this.callOpenAI(messages, config);

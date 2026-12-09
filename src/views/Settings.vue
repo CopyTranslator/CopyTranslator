@@ -25,6 +25,7 @@
           }}</v-tab>
           <v-tab href="#ocrConfig">{{ trans["ocrConfig"] || "OCR" }}</v-tab>
           <v-tab href="#customTranslators">{{ trans["customTranslators"] }}</v-tab>
+          <v-tab href="#askAI">Ask AI</v-tab>
           <v-tab href="#networkProxy">{{ trans["networkProxy"] || "网络代理" }}</v-tab>
           <v-tab href="#listenClipboardConfig">{{
             trans["listenClipboardConfig"]
@@ -51,6 +52,15 @@
           </v-tab-item>
           <v-tab-item value="customTranslators">
             <CustomTranslatorManager></CustomTranslatorManager>
+          </v-tab-item>
+          <v-tab-item value="askAI">
+            <v-card flat><v-card-title>Ask AI</v-card-title><v-card-text>
+              <v-switch :input-value="config.askAiEnabled" :label="trans.askAiEnabled"
+                @change="set('askAiEnabled', !!$event)" />
+              <p>{{ trans.askAiHint }}</p>
+              <v-select :value="config.askAiEffort" :items="efforts" :label="trans.askAiEffort"
+                @change="set('askAiEffort', $event)" outlined dense />
+            </v-card-text></v-card>
           </v-tab-item>
           <v-tab-item value="networkProxy">
             <NetworkProxy></NetworkProxy>
@@ -97,6 +107,7 @@ import TranslatorManager from "./TranslatorManager.vue";
 import OcrConfig from "./OcrConfig.vue";
 import NetworkProxy from "./NetworkProxy.vue";
 import bus from "@/common/event-bus";
+import { reasoningEfforts } from "@/common/translate/ask-ai";
 
 @Component({
   components: {
@@ -113,6 +124,7 @@ import bus from "@/common/event-bus";
   },
 })
 export default class Settings extends BaseView {
+  efforts = reasoningEfforts;
   set tab(val) {
     this.$router.replace({ query: { ...this.$route.query, ...{ tab: val } } });
   }

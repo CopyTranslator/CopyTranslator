@@ -326,7 +326,7 @@ export const zh_cn = new Map<LocaleKey, string>([
   ["<tip>v12TranslatorManager", "翻译器管理已改为表格布局，支持分组与拖拽排序。"],
   ["<tip>v12ContentStyle", "设置->外观可调整内容内边距与行高。"],
   ["<tip>v12Ocr", "设置->OCR 提供 OCR 开关与配置（百度 OCR/PP-OCR）。"],
-  ["<tip>v12Proxy", "设置->网络代理支持 HTTP/SOCKS5，用于访问受限服务。"],
+  ["<tip>v12Proxy", "设置 → 网络代理支持 HTTP、HTTPS 和 SOCKS5，也适用于远程 AI 翻译。"],
   [
     "<tip>v12Portable",
     "可执行文件旁的 copytranslator 文件夹可启用便携模式。",
@@ -413,7 +413,7 @@ export const zh_cn = new Map<LocaleKey, string>([
   ["proxyProtocol", "协议"],
   ["proxyUsername", "用户名"],
   ["proxyPassword", "密码"],
-  ["networkProxyPrompt", "设置 HTTP/SOCKS5 代理"],
+  ["networkProxyPrompt", "协议指连接代理的方式。HTTP 代理也能访问 HTTPS 网站；仅当代理端口本身使用 TLS 时才选 HTTPS。"],
 ]);
 
 export const en = new Map<LocaleKey, string>([
@@ -472,7 +472,7 @@ export const en = new Map<LocaleKey, string>([
   ["proxyProtocol", "Protocol"],
   ["proxyUsername", "Username"],
   ["proxyPassword", "Password"],
-  ["networkProxyPrompt", "Configure HTTP/SOCKS5 proxy"],
+  ["networkProxyPrompt", "Select how to connect to the proxy. An HTTP proxy also supports HTTPS sites; select HTTPS only for a TLS proxy port."],
   ["enumerateLayouts", "Enumerate Layouts"],
   ["enableNotify", "Enable Notify"],
   ["smartTranslate", "Smart Translate"],
@@ -828,7 +828,7 @@ export const en = new Map<LocaleKey, string>([
     "<tip>v12Ocr",
     "Settings -> OCR provides an OCR toggle and configuration (Baidu OCR/PP-OCR).",
   ],
-  ["<tip>v12Proxy", "Settings -> Network Proxy supports HTTP/SOCKS5."],
+  ["<tip>v12Proxy", "Settings → Network Proxy supports HTTP, HTTPS and SOCKS5 for remote AI translation as well."],
   [
     "<tip>v12Portable",
     "Use portable mode by placing a copytranslator folder next to the executable.",

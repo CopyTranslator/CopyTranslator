@@ -14,7 +14,7 @@ export const defaultTokens = new Map<TranslatorType, any>([
     {
       token: process.env.VUE_APP_GOOGLE_TOKEN as string || "",
       source: "lingva", // 默认使用 Lingva 作为 Google 翻译的后端
-      mirror: "https://translate.amz.wang", // Google 镜像 URL（仅在使用 Google 官方翻译时需要）
+      mirror: "", // 仅在用户显式配置时使用镜像
     },
   ],
   [

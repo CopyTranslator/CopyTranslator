@@ -173,7 +173,7 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
   };
 
   constructor(options: { axios: any; config: any }) {
-    super(options.axios);
+    super({ axios: options.axios });
     
     // 处理从配置系统传来的配置，字符串值需要转换
     if (options.config) {
@@ -244,9 +244,8 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
     const isLocal =
       url.hostname === "localhost" ||
       url.hostname === "127.0.0.1" ||
-      url.hostname === "::1" ||
-      url.hostname.startsWith("192.168.") ||
-      url.hostname.startsWith("10.");
+      url.hostname === "[::1]" ||
+      /^(?:192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)$/.test(url.hostname);
 
     const axiosConfig: any = {
       headers: {
@@ -257,8 +256,8 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
     };
 
     if (isLocal) {
-      axiosConfig.httpAgent = new http.Agent();
-      axiosConfig.httpsAgent = new https.Agent({ rejectUnauthorized: false });
+      axiosConfig.httpAgent = http.globalAgent;
+      axiosConfig.httpsAgent = https.globalAgent;
       axiosConfig.proxy = false;
     }
 

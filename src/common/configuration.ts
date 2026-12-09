@@ -318,7 +318,7 @@ function initConfig(
       {
         host: { uiType: "text", label: "proxyHost" },
         port: { uiType: "number", label: "proxyPort" },
-        protocol: { uiType: "select", options: ["http", "socks5"], label: "proxyProtocol" },
+        protocol: { uiType: "select", options: ["http", "https", "socks5"], label: "proxyProtocol" },
         username: { uiType: "text", label: "proxyUsername" },
         password: { uiType: "text", label: "proxyPassword" }
       },

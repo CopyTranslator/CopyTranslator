@@ -223,6 +223,12 @@
                     <p class="caption grey--text">{{ temperatureDesc }}</p>
                   </div>
 
+                  <template v-if="officialOpenAI">
+                    <v-select v-if="showResponsesOptions" :value="providerForm.config.openAIReasoningEffort || 'none'"
+                      @change="$set(providerForm.config, 'openAIReasoningEffort', $event)"
+                      :items="efforts" :label="trans.openAIReasoningEffort" outlined dense />
+                    <v-switch v-model="providerForm.config.fastMode" :label="trans.openAIFastMode" dense />
+                  </template>
                   <v-text-field
                     v-model.number="providerForm.config.maxTokens"
                     :label="trans['maxTokens'] || '最大Token数'"
@@ -334,6 +340,7 @@ import { fetchModels } from "@/common/translate/model-fetcher";
 import { ProviderConfig } from "@/common/translate/types";
 import { providerTemplates, getProviderTemplate } from "@/common/translate/provider-templates";
 import eventBus from "@/common/event-bus";
+import { isOfficialOpenAI, reasoningEfforts, responsesModels } from "@/common/translate/openai-models";
 
 interface ProviderWithUI extends ProviderConfig {
   availableModels?: string[];
@@ -409,6 +416,13 @@ export default class CustomTranslatorManagerView extends Vue {
     if (temp < 0.5) return this.trans["temperatureDesc1"] || "平衡";
     if (temp < 0.8) return this.trans["temperatureDesc2"] || "更有创意";
     return this.trans["temperatureDesc3"] || "非常有创意，可能不稳定";
+  }
+
+  efforts = reasoningEfforts;
+  get officialOpenAI() { return isOfficialOpenAI(this.providerForm.apiBase); }
+  get showResponsesOptions() {
+    const models = this.providerForm.enabledModels;
+    return !models.length || models.some(model => responsesModels.includes(model));
   }
 
   mounted() {

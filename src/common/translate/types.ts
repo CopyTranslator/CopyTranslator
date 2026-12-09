@@ -64,6 +64,8 @@ export interface OpenAIConfig {
   temperature?: number; // 温度参数，默认为 0.3
   maxTokens?: number; // 最大生成token数，默认为 2000
   translatorName?: string; // 翻译器名称
+  openAIReasoningEffort?: import("./openai-models").ReasoningEffort;
+  fastMode?: boolean;
 }
 
 /**
@@ -82,6 +84,8 @@ export interface ProviderConfig {
     temperature?: number;
     maxTokens?: number;
     prompt?: string;
+    openAIReasoningEffort?: import("./openai-models").ReasoningEffort;
+    fastMode?: boolean;
   };
   enabled?: boolean; // 是否启用该供应商（默认true）
 }

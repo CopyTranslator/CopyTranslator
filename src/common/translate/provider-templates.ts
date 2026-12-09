@@ -1,3 +1,4 @@
+import { responsesModels } from "./openai-models";
 import { ProviderTemplate } from "./types";
 
 /**
@@ -24,6 +25,7 @@ export const providerTemplates: ProviderTemplate[] = [
     recommendedModels: [
       "gpt-4o",
       "gpt-4o-mini",
+      ...responsesModels,
       "gpt-4-turbo",
       "gpt-4",
       "gpt-3.5-turbo",

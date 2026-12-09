@@ -238,6 +238,8 @@
     "apiKey": "API Key",
     "model": "Model",
     "temperature": "Temperature",
+    "openAIReasoningEffort": "Уровень рассуждения (модели Responses не используют температуру)",
+    "openAIFastMode": "Приоритетная обработка Fast (для поддерживаемых моделей OpenAI; возможна доплата)",
     "maxTokens": "Max Tokens",
     "customPrompt": "Custom Prompt",
     "advancedConfig": "Advanced Config",

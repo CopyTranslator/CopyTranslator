@@ -1,3 +1,5 @@
+import { isOfficialOpenAI, reasoningEfforts, responsesModels } from "./openai-models";
+import { ResponsesResult, responsesRequest, responsesText } from "./openai-responses";
 import {
   Language,
   BaseTranslator,
@@ -173,7 +175,7 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
   };
 
   constructor(options: { axios: any; config: any }) {
-    super(options.axios);
+    super({ axios: options.axios });
     
     // 处理从配置系统传来的配置，字符串值需要转换
     if (options.config) {
@@ -187,7 +189,11 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
       }
       
       // 将字符串转换为数字
-      if (options.config.temperature) {
+      this.config.fastMode = options.config.fastMode === true;
+      if (reasoningEfforts.includes(options.config.openAIReasoningEffort)) {
+        this.config.openAIReasoningEffort = options.config.openAIReasoningEffort;
+      }
+      if (options.config.temperature != null) {
         const temp = parseFloat(options.config.temperature);
         this.config.temperature = isNaN(temp) ? 0.3 : temp;
       }
@@ -218,7 +224,7 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
     return actualPrompt
       .replace(/{from}/g, fromLang)
       .replace(/{to}/g, toLang)
-      .replace(/{text}/g, text);
+      .replace(/{text}/g, () => text);
   }
 
   /**
@@ -227,7 +233,8 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
   private async callOpenAI(
     messages: OpenAIChatMessage[],
     config: OpenAIConfig
-  ): Promise<OpenAIChatResponse> {
+  ): Promise<{ choices: Array<{ message: OpenAIChatMessage; finish_reason?: string }> }> {
+    const official = isOfficialOpenAI(config.apiBase);
     const apiUrl = config.apiBase.endsWith("/")
       ? `${config.apiBase}chat/completions`
       : `${config.apiBase}/chat/completions`;
@@ -238,6 +245,7 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
       temperature: config.temperature !== undefined ? config.temperature : 0.3,
       max_tokens: config.maxTokens !== undefined ? config.maxTokens : 2000,
       stream: false,
+      ...(official && config.fastMode ? { service_tier: "fast" } : {}),
     };
 
     const url = new URL(apiUrl);
@@ -262,6 +270,21 @@ export class OpenAI extends BaseTranslator<OpenAIConfig> {
       axiosConfig.proxy = false;
     }
 
+    if (official && responsesModels.includes(config.model || "")) {
+      const endpoint = `${config.apiBase.trim().replace(/\/+$/, "")}/responses`;
+      const result = await this.axios.post<ResponsesResult>(endpoint, responsesRequest(messages, config), axiosConfig)
+        .catch(error => {
+          if (!error?.response) throw new TranslateError("NETWORK_ERROR");
+          const { status, data } = error.response;
+          const details = [`HTTP ${status}`];
+          for (const key of ["code", "param"]) {
+            const value = data?.error?.[key];
+            if (typeof value === "string" && /^[a-z][a-z0-9_.]{0,63}$/.test(value)) details.push(`${key}=${value}`);
+          }
+          throw new Error(`API_SERVER_ERROR (${details.join(", ")})`);
+        });
+      return { choices: [{ message: { role: "assistant", content: responsesText(result.data) } }] };
+    }
     try {
       const response = await this.axios.post<OpenAIChatResponse>(
         apiUrl,

@@ -292,6 +292,8 @@
     "apiKey": "API密钥",
     "model": "模型",
     "advancedConfig": "高级配置",
+    "openAIReasoningEffort": "推理等级（Responses 模型，不使用温度）",
+    "openAIFastMode": "Fast 优先处理（支持的 OpenAI 模型，可能额外计费）",
     "temperature": "温度",
     "maxTokens": "最大令牌数",
     "customPrompt": "自定义提示词",

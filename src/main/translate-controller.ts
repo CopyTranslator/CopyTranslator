@@ -49,6 +49,7 @@ import {
   filterExistingEngines,
 } from "@/common/translate/translators";
 import { tracker } from "./tracker";
+import type { ReasoningEffort } from "@/common/translate/ask-ai";
 
 type TranslateOption = {
   text?: string;
@@ -73,6 +74,32 @@ class TranslateController {
   needDict: boolean = false;
 
   translating: boolean = false; //正在翻译
+  private modeRevision = 0;
+  private modeInput: string | undefined;
+  private modeRefreshPending = false;
+
+  private get asking() {
+    return this.get<boolean>("askAiEnabled") && this.get<boolean>("askAiActive");
+  }
+
+  private refreshMode() {
+    const effort = this.asking ? this.get<ReasoningEffort>("askAiEffort") : undefined;
+    if (!this.translator.setAskEffort(effort)) return;
+    this.modeRevision++;
+    this.modeRefreshPending = true;
+    this.runModeRefresh();
+  }
+
+  private runModeRefresh() {
+    if (this.translating || !this.modeRefreshPending) return;
+    this.modeRefreshPending = false;
+    const text = this.modeInput ?? this.text;
+    this.modeInput = undefined;
+    if (!text.trim()) return;
+    this.text = text; // The input is already composed; do not incrementally append it again.
+    this.needDict = this.isWord(text);
+    this.translateWithOption({ updateLanguage: true, clearResult: true, dict: true });
+  }
   nextEngines?: (TranslatorType | string)[];
 
   incrementCounter: number = 0; //增量复制计数器
@@ -126,6 +153,12 @@ class TranslateController {
 
   handle(identifier: Identifier, param: any): boolean {
     switch (identifier) {
+      case "toggleAskAI":
+        if (this.get<boolean>("askAiEnabled")) {
+          this.modeInput = typeof param === "string" && (param || !this.translating) ? param : this.text;
+          this.controller.set("askAiActive", !this.asking);
+        }
+        break;
       case "capture":
         recognizer.capture();
         break;
@@ -512,6 +545,7 @@ class TranslateController {
       return;
     }
     this.nextEngines = options.engines;
+    const revision = this.modeRevision;
     if (options.clearResult) {
       this.clearResult(); //在这里只清理结果，因为可能需要source做增量
     }
@@ -525,6 +559,11 @@ class TranslateController {
     if (options.updateLanguage) {
       await this.updateLanguage();
     }
+    if (revision !== this.modeRevision) {
+      this.translating = false;
+      this.runModeRefresh();
+      return;
+    }
     this.realTranslate(true, options.dict);
   }
 
@@ -536,13 +575,14 @@ class TranslateController {
     const engines = this.nextEngines;
     this.nextEngines = undefined;
     let tasks = [this.translateSentence(engines)];
-    if (dict && this.needDict) {
+    if (dict && this.needDict && !(this.asking && this.translator.getMainEngine().supportsAskAI)) {
       tasks.push(this.queryDictionary());
     }
 
     Promise.allSettled(tasks).then(() => {
       this.translating = false;
       this.setCurrentStatus(this.translateResult == undefined);
+      this.runModeRefresh();
     });
   }
 
@@ -608,8 +648,9 @@ class TranslateController {
   }
 
   async translateSentence(overrideEngines?: (TranslatorType | string)[]) {
+    const revision = this.modeRevision;
     const language = this.language;
-    if (language.source == language.target) {
+    if (language.source == language.target && !(this.asking && this.translator.getMainEngine().supportsAskAI)) {
       return;
     }
     let engines = overrideEngines;
@@ -639,10 +680,12 @@ class TranslateController {
     return this.translator
       .translate(this.text, language.source, language.target, engines)
       .then((res) => {
+        if (revision !== this.modeRevision) return;
         this.postTranslate(res, language);
         tracker.track("query", "default");
       })
       .catch((err) => {
+        if (revision !== this.modeRevision) return;
         this.translateResult = undefined;
         this.sync();
         logger.error(err);
@@ -781,6 +824,14 @@ class TranslateController {
     switch (identifier) {
       case "networkProxy":
         updateAxiosProxy(value, this.get<boolean>("enableNetworkProxy"));
+        break;
+      case "askAiEnabled":
+        if (!value && this.get<boolean>("askAiActive")) this.controller.set("askAiActive", false);
+        this.refreshMode();
+        break;
+      case "askAiActive":
+      case "askAiEffort":
+        this.refreshMode();
         break;
       case "enableNetworkProxy":
         updateAxiosProxy(this.get<NetworkProxyConfig>("networkProxy"), value);

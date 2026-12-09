@@ -40,7 +40,7 @@
             <div
               style="display: flex;"
               v-on="on"
-              @contextmenu="callback('listenClipboard')"
+              @contextmenu.prevent.stop="config.askAiEnabled ? callback('toggleAskAI', sharedResult.text) : callback('listenClipboard')"
             >
               <v-badge
                 dot
@@ -53,9 +53,10 @@
                   :engine="currentEngine"
                   :valid="valid"
                   :enable="false"
-                  :tooltip="trans['engineButton']"
+                  :tooltip="config.askAiEnabled ? trans.askAiButton : trans.engineButton"
                 ></EngineButton>
               </v-badge>
+              <span v-if="config.askAiEnabled && config.askAiActive" class="caption ml-1">Ask AI</span>
             </div>
           </template>
           <v-card :style="popupStyle" class="popup">

@@ -311,6 +311,8 @@
     "apiKey": "API Key",
     "model": "Model",
     "advancedConfig": "Advanced Configuration",
+    "openAIReasoningEffort": "Reasoning effort (Responses models; temperature is ignored)",
+    "openAIFastMode": "Fast processing (supported OpenAI models; additional charges may apply)",
     "temperature": "Temperature",
     "maxTokens": "Max Tokens",
     "customPrompt": "Custom Prompt",

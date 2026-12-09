@@ -146,6 +146,8 @@ export class CustomTranslatorManager {
         temperature: config.temperature,
         maxTokens: config.maxTokens,
         prompt: config.prompt,
+        openAIReasoningEffort: config.openAIReasoningEffort,
+        fastMode: config.fastMode,
       };
       return {
         config: translatorConfig,

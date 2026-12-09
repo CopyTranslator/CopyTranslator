@@ -255,6 +255,8 @@
     "apiKey": "API密鑰",
     "model": "模型",
     "temperature": "溫度參數",
+    "openAIReasoningEffort": "推理等級（Responses 模型不使用溫度參數）",
+    "openAIFastMode": "Fast 優先處理（限支援的 OpenAI 模型，可能須額外付費）",
     "maxTokens": "最大Token數",
     "customPrompt": "自定義提示詞",
     "advancedConfig": "進階設定",

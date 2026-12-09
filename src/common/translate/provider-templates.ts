@@ -1,4 +1,5 @@
 import { ProviderTemplate } from "./types";
+import { responsesModels } from "./openai-models";
 
 /**
  * 预定义的供应商模板
@@ -24,6 +25,7 @@ export const providerTemplates: ProviderTemplate[] = [
     recommendedModels: [
       "gpt-4o",
       "gpt-4o-mini",
+      ...responsesModels,
       "gpt-4-turbo",
       "gpt-4",
       "gpt-3.5-turbo",
